@@ -208,7 +208,7 @@ const dateWindowInDays: Record<string, number> = {
 
 export const defaultFilters: JobFilters = {
   searchTerms: [],
-  location: 'All locations',
+  location: 'All cities',
   datePosted: DATE_POSTED_OPTIONS[0],
   countries: [],
   source: ALL_SOURCES,

@@ -276,3 +276,22 @@ describe('fetchJobs', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/jobs')
   })
 })
+
+describe('normalization', () => {
+  it('expands title aliases into distinct canonical titles', () => {
+    const result = normaliseJobs([
+      { title: 'ML Engineer', company: 'Acme', location: 'Jiddah, Saudi Arabia' },
+      { title: 'Digital Innovation Sr. Specialist', company: 'Acme', location: 'Riyadh, Saudi Arabia' },
+    ])
+    expect(result[0]).toMatchObject({ title: 'Machine Learning Engineer', city: 'Jeddah' })
+    expect(result[1].title).toBe('Digital Innovation Senior Specialist')
+  })
+
+  it('normalizes Arabic city aliases', () => {
+    const result = normaliseJobs([{
+      title: 'Data Engineer', company: 'Acme', location: 'الرياض, Saudi Arabia',
+      city_inferred: 'الرياض',
+    }])
+    expect(result[0].city).toBe('Riyadh')
+  })
+})

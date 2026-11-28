@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { EmployerRecord } from '../types/employer'
 import type { CompanyIdentity } from '../types/companyIdentity'
 import type { Job } from '../types/job'
-import { buildCompanies, filterCompanies, topJobTitles, defaultCompanyFilters } from '../utils/companies'
+import { buildCompanies, filterCompanies, formatLocations, topJobTitles, defaultCompanyFilters } from '../utils/companies'
 
 const job: Job = {
-  id: '1', title: 'Data Engineer', company: 'Acme', location: 'Riyadh', country: 'Saudi Arabia',
+  id: '1', title: 'Data Engineer', company: 'Acme', location: 'Riyadh, Saudi Arabia', city: 'Riyadh', country: 'Saudi Arabia',
   isRemote: false, techSkills: [], softSkills: [], domainSkills: [], raw: {},
 }
 
@@ -110,7 +110,7 @@ describe('buildCompanies employer records', () => {
 
   it('filters companies by country and city separately', () => {
     const companies = buildCompanies([{
-      ...job, id: '1', title: 'Data Engineer', company: 'Acme', location: 'Dubai, United Arab Emirates', country: 'United Arab Emirates',
+      ...job, id: '1', title: 'Data Engineer', company: 'Acme', location: 'Dubai, United Arab Emirates', city: 'Dubai', country: 'United Arab Emirates',
     }])
 
     expect(filterCompanies(companies, { ...defaultCompanyFilters, country: 'Saudi Arabia' })).toHaveLength(0)
@@ -126,5 +126,23 @@ describe('buildCompanies employer records', () => {
 
     expect(companies).toHaveLength(1)
     expect(companies[0].canonicalId).toBeUndefined()
+  })
+})
+
+describe('company locations', () => {
+  it('normalizes city aliases into one company tag', () => {
+    const companies = buildCompanies([
+      { ...job, id: '2', city: 'Jiddah' },
+      { ...job, id: '3', city: 'جدة' },
+    ])
+    expect(companies[0].locations).toEqual(['Jeddah'])
+  })
+
+  it('formats country and city compactly', () => {
+    const base = buildCompanies([job])[0]
+    expect(formatLocations(base)).toBe('Saudi Arabia · Riyadh')
+    expect(formatLocations({ ...base, locations: ['Riyadh', 'Jeddah'] })).toBe('Saudi Arabia')
+    expect(formatLocations({ ...base, countries: ['Saudi Arabia', 'Qatar'] })).toBe('GCC')
+    expect(formatLocations({ ...base, countries: ['Saudi Arabia', 'Germany'] })).toBe('Multiple regions')
   })
 })

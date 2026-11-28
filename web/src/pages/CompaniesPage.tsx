@@ -9,7 +9,7 @@ import type { EmployerRecord } from '../types/employer'
 import type { CompanyAlias } from '../types/companyAlias'
 import type { CompanyIdentity } from '../types/companyIdentity'
 import type { JobsMetadata } from '../types/metadata'
-import { buildCompanies, filterCompanies, deriveFilterOptions, type CompanyInfo, type CompanyFilters, defaultCompanyFilters } from '../utils/companies'
+import { buildCompanies, filterCompanies, deriveFilterOptions, formatLocations, type CompanyInfo, type CompanyFilters, defaultCompanyFilters } from '../utils/companies'
 
 interface CompaniesPageProps {
   jobs: Job[]
@@ -371,7 +371,7 @@ export const CompaniesPage = ({ jobs, employers, companyAliases = [], companyIde
                     <td className="min-w-48"><Link to={companyHref(company)} className="job-title-link font-semibold">{company.name}</Link></td>
                     <td className="whitespace-nowrap">{company.jobCount}</td>
                     <td>{company.industries.join(', ') || '—'}</td>
-                    <td>{[...new Set([...company.countries, ...company.locations])].join(', ') || '—'}</td>
+                    <td className="whitespace-nowrap">{formatLocations(company)}</td>
                     <td>{company.sources.join(', ') || '—'}</td>
                     <td>{company.topTechSkills.join(', ') || '—'}</td>
                     <td>{company.employer?.domain ?? company.website ?? '—'}</td>

@@ -1,7 +1,7 @@
 import type { Job } from '../types/job'
 import { normalizeCountry, extractCountryFromLocation } from '../utils/jobFilters'
 import { parseSkillList } from '../utils/skills'
-import { splitValues, normalizeTitle, normalizeIndustry } from '../utils/normalize'
+import { splitValues, normalizeTitle, normalizeIndustry, normalizeCity, cityFromLocation } from '../utils/normalize'
 
 export interface JobsData {
   metadata: {
@@ -79,7 +79,6 @@ const booleanOrNull = (value: unknown): boolean | null => {
 
 const buildLocation = (raw: RawJob): { label: string; country?: string; state?: string; city?: string } => {
   const location = stringOrNull(raw.location)
-  const city = stringOrNull(raw.city_inferred)
   const state = stringOrNull(raw.state_inferred)
   const rawCountry = stringOrNull(raw.country_inferred) ?? stringOrNull(raw.country)
 
@@ -87,6 +86,7 @@ const buildLocation = (raw: RawJob): { label: string; country?: string; state?: 
   const country = normalizeCountry(rawCountry ?? undefined)
     ?? extractCountryFromLocation(location)
     ?? null
+  const city = normalizeCity(stringOrNull(raw.city_inferred)) ?? cityFromLocation(location) ?? undefined
 
   const fromParts = [city, state, rawCountry ?? country].filter(Boolean).join(', ')
   const label = location || fromParts || 'Location to be confirmed'
@@ -94,7 +94,7 @@ const buildLocation = (raw: RawJob): { label: string; country?: string; state?: 
     label,
     country: country ?? undefined,
     state: state ?? undefined,
-    city: city ?? undefined,
+    city,
   }
 }
 

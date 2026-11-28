@@ -3,7 +3,7 @@ import type { EmployerRecord } from '../types/employer'
 import type { CompanyAlias } from '../types/companyAlias'
 import type { CompanyIdentity } from '../types/companyIdentity'
 import { normalizeCountry } from './jobFilters'
-import { normalizeIndustry } from './normalize'
+import { normalizeIndustry, normalizeCity } from './normalize'
 
 export interface CompanyInfo {
   name: string
@@ -225,7 +225,10 @@ export const buildCompanies = (
     entry.aliases.add(companyName)
     entry.jobs.push(job)
 
-    if (job.location) entry.locations.add(job.location)
+    if (job.city) {
+      const city = normalizeCity(job.city)
+      if (city) entry.locations.add(city)
+    }
     if (job.country) {
       const normalized = normalizeCountry(job.country)
       if (normalized) entry.countries.add(normalized)
@@ -295,12 +298,15 @@ export const buildCompanies = (
     const employer = employerByName.get(key)
     const employerAliases = employerNamesByKey.get(key) ?? []
     const mappedAliases = data.canonicalId == null ? [] : aliasesByCanonicalId.get(data.canonicalId) ?? []
+    const employerCities = (employer?.cities ?? [])
+      .map(city => normalizeCity(city))
+      .filter((city): city is string => Boolean(city))
     companies.push({
       name: data.name,
       canonicalId: data.canonicalId,
       aliases: [...new Set([...data.aliases, ...employerAliases, ...mappedAliases])],
       jobCount: data.jobs.length,
-      locations: [...new Set([...data.locations, ...(employer?.cities ?? [])])].sort(),
+      locations: [...new Set([...data.locations, ...employerCities])].sort(),
       countries: [...data.countries].sort(),
       jobTitles: [...data.jobTitles].sort(),
       industries: [...data.industries].sort(),
@@ -333,7 +339,9 @@ export const buildCompanies = (
         ...(resolved.canonicalId == null ? [] : aliasesByCanonicalId.get(resolved.canonicalId) ?? []),
       ])],
       jobCount: 0,
-      locations: employer.cities ?? [],
+      locations: (employer.cities ?? [])
+        .map(city => normalizeCity(city))
+        .filter((city): city is string => Boolean(city)),
       countries: ['Saudi Arabia'],
       jobTitles: [],
       industries: employer.industry ? [normalizeIndustry(employer.industry)] : [],
@@ -355,6 +363,23 @@ export const buildCompanies = (
   }
 
   return companies.sort((a, b) => b.jobCount - a.jobCount)
+}
+
+const GCC_COUNTRIES = new Set(['Saudi Arabia', 'United Arab Emirates', 'Qatar', 'Kuwait', 'Bahrain', 'Oman'])
+
+/** Compact company location: country + city, country (many cities), or region. */
+export const formatLocations = (company: CompanyInfo): string => {
+  const countries = company.countries
+  const cities = company.locations
+  if (countries.length === 0) return cities[0] ?? '—'
+
+  if (countries.length > 1) {
+    return countries.every(country => GCC_COUNTRIES.has(country)) ? 'GCC' : 'Multiple regions'
+  }
+
+  const country = countries[0]
+  if (cities.length === 0) return country
+  return cities.length === 1 ? `${country} · ${cities[0]}` : country
 }
 
 export const topJobTitles = (jobs: Job[], limit = 5): string[] => {
