@@ -3,7 +3,7 @@ import type { EmployerRecord } from '../types/employer'
 import type { CompanyAlias } from '../types/companyAlias'
 import type { CompanyIdentity } from '../types/companyIdentity'
 import { normalizeCountry } from './jobFilters'
-import { normalizeIndustry, normalizeCity } from './normalize'
+import { normalizeIndustry, normalizeCity, normalizeCompanyName, companyNameKey } from './normalize'
 
 export interface CompanyInfo {
   name: string
@@ -94,11 +94,12 @@ export const buildCompanies = (
   aliases: CompanyAlias[] = [],
   identities: CompanyIdentity[] = [],
 ): CompanyInfo[] => {
+  const nameKey = (value: string): string => companyNameKey(value)
   const aliasIdsByName = new Map<string, Set<number>>()
   const aliasesByCanonicalId = new Map<number, Set<string>>()
   const aliasLabelsById = new Map<number, string>()
   for (const alias of aliases) {
-    const key = alias.raw_value.trim().toLowerCase()
+    const key = nameKey(alias.raw_value)
     if (!key || !Number.isInteger(alias.canonical_id) || alias.canonical_id <= 0 || !alias.canonical_label.trim()) continue
     const ids = aliasIdsByName.get(key) ?? new Set<number>()
     ids.add(alias.canonical_id)
@@ -122,18 +123,19 @@ export const buildCompanies = (
   }
 
   const identity = (name: string, evidence: IdentityEvidence = {}, additionalIds: Iterable<number> = []) => {
-    const normalized = name.trim().toLowerCase()
-    if (!normalized) return { key: '', canonicalId: undefined, name }
+    const canonical = normalizeCompanyName(name) ?? name
+    const normalized = nameKey(name)
+    if (!normalized) return { key: '', canonicalId: undefined, name: canonical }
     const ids = new Set([...(aliasIdsByName.get(normalized) ?? []), ...additionalIds])
     for (const key of evidenceKeys(evidence)) {
       for (const id of identityIdsByKey.get(key) ?? []) ids.add(id)
     }
-    if (ids.size !== 1) return { key: `name:${normalized}`, canonicalId: undefined, name }
+    if (ids.size !== 1) return { key: `name:${normalized}`, canonicalId: undefined, name: canonical }
     const canonicalId = ids.values().next().value as number
     const canonicalLabel = identityById.get(canonicalId)?.canonical_label ?? aliasLabelsById.get(canonicalId)
     return canonicalLabel
       ? { key: `refdata:${canonicalId}`, canonicalId, name: canonicalLabel }
-      : { key: `name:${normalized}`, canonicalId: undefined, name }
+      : { key: `name:${normalized}`, canonicalId: undefined, name: canonical }
   }
 
   const employerByName = new Map<string, EmployerRecord>()
@@ -144,12 +146,13 @@ export const buildCompanies = (
     const resolved = identity(employer.company_name, employer)
     const key = resolved.key
     if (!key) continue
+    const employerKey = nameKey(employer.company_name)
     if (resolved.canonicalId) {
-      const ids = employerCanonicalIdsByName.get(employer.company_name.trim().toLowerCase()) ?? new Set<number>()
+      const ids = employerCanonicalIdsByName.get(employerKey) ?? new Set<number>()
       ids.add(resolved.canonicalId)
-      employerCanonicalIdsByName.set(employer.company_name.trim().toLowerCase(), ids)
+      employerCanonicalIdsByName.set(employerKey, ids)
     } else {
-      unresolvedEmployerNames.add(employer.company_name.trim().toLowerCase())
+      unresolvedEmployerNames.add(employerKey)
     }
     const names = employerNamesByKey.get(key) ?? new Set<string>()
     names.add(employer.company_name)
@@ -192,7 +195,7 @@ export const buildCompanies = (
     const companyName = job.company.trim()
     if (!companyName) continue
 
-    const employerName = companyName.toLowerCase()
+    const employerName = nameKey(companyName)
     const employerIds = unresolvedEmployerNames.has(employerName)
       ? []
       : employerCanonicalIdsByName.get(employerName) ?? []

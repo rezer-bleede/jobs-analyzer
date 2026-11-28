@@ -107,6 +107,35 @@ const CITY_ALIASES: Record<string, string> = {
   doha: 'Doha',
 }
 
+/** Display label: strip region/trademark noise, preserve brand casing and legal suffix. */
+export const normalizeCompanyName = (value: string | null | undefined): string | null => {
+  if (!value) return null
+  const cleaned = value
+    .trim()
+    .replace(/[\u2122\u00ae\u00a9]/g, '')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/[.,]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!cleaned || /[\u0600-\u06ff]/.test(cleaned)) return cleaned || null
+  return cleaned
+    .split(' ')
+    .map((word) => {
+      if (isAcronym(word) || /[A-Z]/.test(word.slice(1))) return word
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    })
+    .join(' ')
+}
+
+const COMPANY_SUFFIXES = /\b(?:llc|ltd|limited|inc|corp|corporation|co|company|group|wll|sjsc|ksa|saudi arabia)\b\.?/gi
+
+/** Identity key: ignore legal suffixes so variants of the same company merge. */
+export const companyNameKey = (value: string | null | undefined): string => {
+  const label = normalizeCompanyName(value)
+  if (!label) return ''
+  return label.toLowerCase().replace(COMPANY_SUFFIXES, ' ').replace(/\s+/g, ' ').trim()
+}
+
 const CITY_JUNK = new Set(['none', 'n/a', 'na', 'null', 'remote', 'not mentioned', 'not specified', '-'])
 
 export const normalizeCity = (value: string | null | undefined): string | null => {

@@ -146,3 +146,17 @@ describe('company locations', () => {
     expect(formatLocations({ ...base, countries: ['Saudi Arabia', 'Germany'] })).toBe('Multiple regions')
   })
 })
+
+describe('company names', () => {
+  it('merges legal-suffix and region variants', () => {
+    const companies = buildCompanies([
+      { ...job, id: '2', company: 'APPIT Software' },
+      { ...job, id: '3', company: 'APPIT Software Inc' },
+      { ...job, id: '4', company: 'ZainTECH (KSA)' },
+      { ...job, id: '5', company: 'ZainTech' },
+    ])
+    expect(companies).toHaveLength(2)
+    expect(companies[0].name).toBe('APPIT Software')
+    expect(companies[1].aliases).toEqual(expect.arrayContaining(['ZainTECH (KSA)', 'ZainTech']))
+  })
+})

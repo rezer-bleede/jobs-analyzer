@@ -1,7 +1,7 @@
 import type { Job } from '../types/job'
 import { normalizeCountry, extractCountryFromLocation } from '../utils/jobFilters'
 import { parseSkillList } from '../utils/skills'
-import { splitValues, normalizeTitle, normalizeIndustry, normalizeCity, cityFromLocation } from '../utils/normalize'
+import { splitValues, normalizeTitle, normalizeIndustry, normalizeCity, cityFromLocation, normalizeCompanyName } from '../utils/normalize'
 
 export interface JobsData {
   metadata: {
@@ -102,7 +102,7 @@ const normaliseJob = (raw: RawJob): Job => {
   const titleValues = splitValues(stringOrNull(raw.title) ?? stringOrNull(raw.job_title_inferred))
   const title = titleValues.length > 0 ? normalizeTitle(titleValues[0]) : 'Data Engineer'
   const titles = titleValues.length > 0 ? titleValues.map(normalizeTitle) : [title]
-  const company = stringOrNull(raw.company) ?? stringOrNull(raw.company_name_inferred) ?? 'Confidential'
+  const company = normalizeCompanyName(stringOrNull(raw.company) ?? stringOrNull(raw.company_name_inferred)) ?? 'Confidential'
   const { label: location, country, state, city } = buildLocation(raw)
   const jobType = stringOrNull(raw.job_type) ?? stringOrNull(raw.job_type_inferred)
   const postingDate = stringOrNull(raw.date_posted)
