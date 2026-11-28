@@ -214,3 +214,6 @@ web/.vite/
 web/.env*
 /graphify-out
 /web/.wrangler
+
+# OS files
+.DS_Store
