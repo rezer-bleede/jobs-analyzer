@@ -1,6 +1,7 @@
 export interface Job {
   id: string
   title: string
+  titles?: string[]
   company: string
   location: string
   country?: string
@@ -25,6 +26,7 @@ export interface Job {
   responsibilities?: string | null
   benefits?: string | null
   industry?: string | null
+  industries?: string[]
   domains?: string | null
   raw: Record<string, unknown>
 }

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -21,7 +21,7 @@ import type { EmployerRecord } from '../types/employer'
 import type { CompanyAlias } from '../types/companyAlias'
 import type { CompanyIdentity } from '../types/companyIdentity'
 import type { JobsMetadata } from '../types/metadata'
-import { buildCompanies, type CompanyInfo } from '../utils/companies'
+import { buildCompanies, topJobTitles, type CompanyInfo } from '../utils/companies'
 
 interface CompanyDetailPageProps {
   jobs: Job[]
@@ -63,6 +63,7 @@ export const CompanyDetailPage = ({ jobs, employers, companyAliases = [], compan
   const decodedName = companyName ? decodeURIComponent(companyName) : ''
   const canonicalId = Number(searchParams.get('canonicalId')) || undefined
   const [view, setView] = useJobView()
+  const [showAllJobTitles, setShowAllJobTitles] = useState(false)
 
   const company: CompanyInfo | undefined = useMemo(() => {
     if (!decodedName) return undefined
@@ -119,6 +120,8 @@ export const CompanyDetailPage = ({ jobs, employers, companyAliases = [], compan
       }))
   }, [companyJobs])
 
+  const topTitles = useMemo(() => topJobTitles(companyJobs), [companyJobs])
+
   if (isLoading) {
     return (
       <main className="py-3 lg:py-4">
@@ -151,6 +154,8 @@ export const CompanyDetailPage = ({ jobs, employers, companyAliases = [], compan
     )
   }
 
+  const visibleJobTitles = showAllJobTitles ? company.jobTitles : topTitles
+  const remainingJobTitles = showAllJobTitles ? [] : company.jobTitles.filter((title) => !topTitles.includes(title))
   const maxSkillCount = techSkillFrequency.length > 0 ? techSkillFrequency[0][1] : 1
   const employer = company.employer
   const hasSalaryDisplay = Boolean(company.hasSalaryData && company.avgMinSalary && company.avgMaxSalary && company.salaryCurrency)
@@ -173,6 +178,7 @@ export const CompanyDetailPage = ({ jobs, employers, companyAliases = [], compan
     ['Wikidata ID', employer?.wikidata_id],
     ['Careers.sa openings', employer?.careers_sa_url ? `${employer.careers_sa_open_jobs ?? 0} (${employer.careers_sa_url})` : undefined],
     ['Hugging Face activity', employer?.is_ai_active ? `${employer.hf_model_count ?? 0} models · ${employer.hf_dataset_count ?? 0} datasets · ${(employer.hf_downloads ?? 0).toLocaleString()} downloads` : undefined],
+    ['Careers contact email', employer?.career_email],
   ].filter(([, value]) => value != null && value !== '') as [string, string | number][]
 
   return (
@@ -229,7 +235,9 @@ export const CompanyDetailPage = ({ jobs, employers, companyAliases = [], compan
                     ? externalUrl(String(value))
                   : label === 'Careers.sa openings'
                     ? externalUrl(String(value).match(/\((.*?)\)$/)?.[1] ?? '')
-                    : undefined
+                    : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value))
+                      ? `mailto:${String(value)}`
+                      : undefined
                 return (
                   <div key={label}>
                     <dt className="text-slate-500">{label}</dt>
@@ -417,11 +425,29 @@ export const CompanyDetailPage = ({ jobs, employers, companyAliases = [], compan
             Open Positions ({company.jobTitles.length} unique titles)
           </h2>
           <div className="flex flex-wrap gap-2">
-            {company.jobTitles.map(title => (
+            {visibleJobTitles.map(title => (
               <span key={title} className="text-sm bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg text-slate-700 dark:text-slate-300">
                 {title}
               </span>
             ))}
+            {!showAllJobTitles && remainingJobTitles.length > 0 && (
+              <button
+                type="button"
+                className="btn-secondary text-sm"
+                onClick={() => setShowAllJobTitles(true)}
+              >
+                Show {remainingJobTitles.length} more open positions
+              </button>
+            )}
+            {showAllJobTitles && company.jobTitles.length > topTitles.length && (
+              <button
+                type="button"
+                className="btn-secondary text-sm"
+                onClick={() => setShowAllJobTitles(false)}
+              >
+                Show less
+              </button>
+            )}
           </div>
         </div>}
 

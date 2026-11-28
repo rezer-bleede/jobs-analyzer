@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { EmployerRecord } from '../types/employer'
 import type { CompanyIdentity } from '../types/companyIdentity'
 import type { Job } from '../types/job'
-import { buildCompanies } from '../utils/companies'
+import { buildCompanies, filterCompanies, topJobTitles, defaultCompanyFilters } from '../utils/companies'
 
 const job: Job = {
   id: '1', title: 'Data Engineer', company: 'Acme', location: 'Riyadh', country: 'Saudi Arabia',
@@ -92,6 +92,30 @@ describe('buildCompanies employer records', () => {
     expect(companies.find(company => company.name === 'Acme Group')?.jobCount).toBe(1)
     expect(companies.find(company => company.name === 'Conflicting Employer')?.canonicalId).toBeUndefined()
     expect(companies.find(company => company.name === 'Subsidiary')?.canonicalId).toBeUndefined()
+  })
+
+  it('keeps the top five job titles by posting frequency', () => {
+    const jobs: Job[] = [
+      { ...job, id: '1', title: 'Data Engineer', company: 'Acme' },
+      { ...job, id: '2', title: 'Data Engineer', company: 'Acme' },
+      { ...job, id: '3', title: 'Analytics Engineer', company: 'Acme' },
+      { ...job, id: '4', title: 'ML Engineer', company: 'Acme' },
+      { ...job, id: '5', title: 'BI Engineer', company: 'Acme' },
+      { ...job, id: '6', title: 'Data Architect', company: 'Acme' },
+    ]
+
+    expect(topJobTitles(jobs)).toEqual(['Data Engineer', 'Analytics Engineer', 'BI Engineer', 'Data Architect', 'ML Engineer'])
+    expect(topJobTitles(jobs, 2)).toEqual(['Data Engineer', 'Analytics Engineer'])
+  })
+
+  it('filters companies by country and city separately', () => {
+    const companies = buildCompanies([{
+      ...job, id: '1', title: 'Data Engineer', company: 'Acme', location: 'Dubai, United Arab Emirates', country: 'United Arab Emirates',
+    }])
+
+    expect(filterCompanies(companies, { ...defaultCompanyFilters, country: 'Saudi Arabia' })).toHaveLength(0)
+    expect(filterCompanies(companies, { ...defaultCompanyFilters, country: 'United Arab Emirates', city: 'Dubai' })).toHaveLength(1)
+    expect(filterCompanies(companies, { ...defaultCompanyFilters, country: 'United Arab Emirates', city: 'Riyadh' })).toHaveLength(0)
   })
 
   it('does not merge when an identity identifier points to multiple canonical companies', () => {

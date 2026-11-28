@@ -37,6 +37,21 @@ describe('normaliseJobs', () => {
     })
   })
 
+  it('splits multiple industries into tags and normalises titles', () => {
+    const result = normaliseJobs([{
+      job_hash: 'job-split', title: 'senior data engineer', company: 'Acme',
+      company_industry: 'data engineering, analytics',
+      job_title_inferred: null,
+    }])
+
+    expect(result[0]).toMatchObject({
+      title: 'Senior Data Engineer',
+      titles: ['Senior Data Engineer'],
+      industry: 'Data Engineering',
+      industries: ['Data Engineering', 'Analytics'],
+    })
+  })
+
   it('uses fields from non-enriched source records', () => {
     expect(normaliseJobs([{
       title: 'Data Engineer', company: 'Acme', location: 'Riyadh', country: 'Saudi Arabia',

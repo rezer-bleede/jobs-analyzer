@@ -41,9 +41,9 @@ export const FilterBar = ({
           />
         </div>
         <div className="lg:col-span-2">
-          <label htmlFor="location-filter" className="sr-only">Location</label>
+          <label htmlFor="city-filter" className="sr-only">City</label>
           <select
-            id="location-filter"
+            id="city-filter"
             className="input-modern min-h-[44px]"
             value={filters.location}
             onChange={(e) => onChange({ location: e.target.value })}

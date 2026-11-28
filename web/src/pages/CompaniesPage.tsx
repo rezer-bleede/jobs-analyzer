@@ -199,8 +199,9 @@ export const CompaniesPage = ({ jobs, employers, companyAliases = [], companyIde
   const hasActiveFilters = 
     filters.search || 
     filters.industry !== 'All industries' || 
-    filters.location !== 'All locations' ||
-    filters.jobTitle !== 'All titles' ||
+    filters.country !== 'All countries' ||
+    filters.city !== 'All cities' ||
+    filters.jobTitle !== 'All titles' || 
     filters.jobType !== 'All types'
 
   return (
@@ -257,10 +258,19 @@ export const CompaniesPage = ({ jobs, employers, companyAliases = [], companyIde
             </select>
             <select
               className="input-modern lg:col-span-2"
-              value={filters.location}
-              onChange={(e) => updateFilter('location', e.target.value)}
+              value={filters.country}
+              onChange={(e) => updateFilter('country', e.target.value)}
             >
-              {filterOptions.locations.map(opt => (
+              {filterOptions.countries.map(opt => (
+                <option key={opt} value={opt}>{opt}</option>
+              ))}
+            </select>
+            <select
+              className="input-modern lg:col-span-2"
+              value={filters.city}
+              onChange={(e) => updateFilter('city', e.target.value)}
+            >
+              {filterOptions.cities.map(opt => (
                 <option key={opt} value={opt}>{opt}</option>
               ))}
             </select>

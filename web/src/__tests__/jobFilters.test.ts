@@ -53,14 +53,14 @@ describe('applyFilters', () => {
     expect(result[0].company).toBe('Cloud Analytics')
   })
 
-  it('filters by location', () => {
+  it('filters by city separately from the country filter', () => {
     const jobs = [
-      createJob({ id: '1', country: 'United Arab Emirates' }),
-      createJob({ id: '2', country: 'Saudi Arabia', location: 'Riyadh, Saudi Arabia' }),
+      createJob({ id: '1', country: 'Saudi Arabia', city: 'Riyadh', location: 'Riyadh, Saudi Arabia' }),
+      createJob({ id: '2', country: 'Saudi Arabia', city: 'Jeddah', location: 'Jeddah, Saudi Arabia' }),
     ]
-    const result = applyFilters(jobs, withFilters({ location: 'Saudi Arabia' }))
+    const result = applyFilters(jobs, withFilters({ location: 'Riyadh' }))
     expect(result).toHaveLength(1)
-    expect(result[0].country).toBe('Saudi Arabia')
+    expect(result[0].id).toBe('1')
   })
 
   it('filters by source without case sensitivity', () => {

@@ -1,6 +1,7 @@
 import type { Job } from '../types/job'
 import { normalizeCountry, extractCountryFromLocation } from '../utils/jobFilters'
 import { parseSkillList } from '../utils/skills'
+import { splitValues, normalizeTitle, normalizeIndustry } from '../utils/normalize'
 
 export interface JobsData {
   metadata: {
@@ -98,7 +99,9 @@ const buildLocation = (raw: RawJob): { label: string; country?: string; state?: 
 }
 
 const normaliseJob = (raw: RawJob): Job => {
-  const title = stringOrNull(raw.title) ?? stringOrNull(raw.job_title_inferred) ?? 'Data Engineer'
+  const titleValues = splitValues(stringOrNull(raw.title) ?? stringOrNull(raw.job_title_inferred))
+  const title = titleValues.length > 0 ? normalizeTitle(titleValues[0]) : 'Data Engineer'
+  const titles = titleValues.length > 0 ? titleValues.map(normalizeTitle) : [title]
   const company = stringOrNull(raw.company) ?? stringOrNull(raw.company_name_inferred) ?? 'Confidential'
   const { label: location, country, state, city } = buildLocation(raw)
   const jobType = stringOrNull(raw.job_type) ?? stringOrNull(raw.job_type_inferred)
@@ -107,7 +110,9 @@ const normaliseJob = (raw: RawJob): Job => {
   const maxSalary = numberOrNull(raw.max_amount)
   const currency = stringOrNull(raw.currency)
   const isRemote = booleanOrNull(raw.is_remote)
-  const industry = stringOrNull(raw.company_industry) ?? stringOrNull(raw.company_industry_inferred)
+  const industryValues = splitValues(stringOrNull(raw.company_industry) ?? stringOrNull(raw.company_industry_inferred))
+  const industry = industryValues.length > 0 ? normalizeIndustry(industryValues[0]) : null
+  const industries = industryValues.map(normalizeIndustry)
   const domains = stringOrNull(raw.domains_inferred)
 
   const techSkills = parseSkillList(
@@ -123,6 +128,7 @@ const normaliseJob = (raw: RawJob): Job => {
   return {
     id: String(raw.job_hash ?? raw.id ?? `${title}-${company}-${postingDate ?? ''}`),
     title,
+    titles,
     company,
     location,
     country,
@@ -147,6 +153,7 @@ const normaliseJob = (raw: RawJob): Job => {
     responsibilities: stringOrNull(raw.job_responsibilities_inferred),
     benefits: stringOrNull(raw.job_benefits_inferred),
     industry,
+    industries,
     domains,
     raw: Object.fromEntries(CACHE_FIELDS.filter((key) => key in raw).map((key) => [key, raw[key]])),
   }

@@ -207,8 +207,9 @@ export const buildSalaryBenchmarks = (jobs: Job[]): SalaryBenchmark[] => {
 }
 
 const cleanIndustryLabel = (job: Job): string | null => {
-  if (job.industry) {
-    return job.industry
+  const industry = job.industries?.[0] ?? job.industry
+  if (industry) {
+    return industry
   }
 
   if (job.domains) {

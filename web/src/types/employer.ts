@@ -3,6 +3,7 @@ export interface EmployerRecord {
   domain?: string | null
   company_url?: string | null
   industry?: string | null
+  career_email?: string | null
   jobs_seen?: number | null
   data_ai_jobs_90d?: number | null
   cities?: string[] | null

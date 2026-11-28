@@ -247,9 +247,9 @@ const matchesLocation = (job: Job, location: string): boolean => {
   }
 
   const target = location.toLowerCase()
-  return [job.country, job.location, job.state, job.city]
-    .filter(Boolean)
-    .some((value) => value!.toLowerCase().includes(target))
+  // City-level filter: country has its own multi-select, so only city/state match here.
+  const candidates = [job.city, job.state].filter(Boolean) as string[]
+  return candidates.some((value) => value.toLowerCase().includes(target))
 }
 
 const matchesCountries = (job: Job, countries: string[]): boolean => {
@@ -308,11 +308,11 @@ export const applyFilters = (jobs: Job[], filters: JobFilters, searchIndex?: Wea
 
 export const deriveLocationOptions = (jobs: Job[]): string[] => {
   const options = new Set<string>()
+
   jobs.forEach((job) => {
-    if (job.country) {
-      options.add(job.country)
-    } else if (job.location) {
-      options.add(job.location)
+    const city = job.city?.trim()
+    if (city) {
+      options.add(city)
     }
   })
 

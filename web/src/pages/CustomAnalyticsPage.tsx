@@ -78,7 +78,10 @@ const extractValues = (job: Job, field: GroupingField): string[] => {
     }
     case 'location': return job.location ? [job.location] : []
     case 'jobType': return job.jobType ? [job.jobType] : []
-    case 'industry': return job.industry ? [job.industry] : []
+    case 'industry': {
+      const industry = job.industries?.[0] ?? job.industry
+      return industry ? [industry] : []
+    }
     case 'currency': return job.currency ? [job.currency] : []
     case 'source': return job.source ? [job.source] : []
     case 'isRemote':

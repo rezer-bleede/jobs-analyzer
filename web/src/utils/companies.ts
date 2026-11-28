@@ -3,6 +3,7 @@ import type { EmployerRecord } from '../types/employer'
 import type { CompanyAlias } from '../types/companyAlias'
 import type { CompanyIdentity } from '../types/companyIdentity'
 import { normalizeCountry } from './jobFilters'
+import { normalizeIndustry } from './normalize'
 
 export interface CompanyInfo {
   name: string
@@ -32,7 +33,8 @@ export interface CompanyInfo {
 export interface CompanyFilters {
   search: string
   industry: string
-  location: string
+  country: string
+  city: string
   jobTitle: string
   jobType: string
 }
@@ -40,7 +42,8 @@ export interface CompanyFilters {
 export const defaultCompanyFilters: CompanyFilters = {
   search: '',
   industry: 'All industries',
-  location: 'All locations',
+  country: 'All countries',
+  city: 'All cities',
   jobTitle: 'All titles',
   jobType: 'All types',
 }
@@ -227,8 +230,14 @@ export const buildCompanies = (
       const normalized = normalizeCountry(job.country)
       if (normalized) entry.countries.add(normalized)
     }
-    if (job.title) entry.jobTitles.add(job.title)
-    if (job.industry) entry.industries.add(job.industry)
+    const jobTitles = job.titles?.length ? job.titles : job.title ? [job.title] : []
+    for (const jobTitle of jobTitles) {
+      if (jobTitle) entry.jobTitles.add(jobTitle)
+    }
+    const jobIndustries = job.industries?.length ? job.industries : job.industry ? [job.industry] : []
+    for (const jobIndustry of jobIndustries) {
+      if (jobIndustry) entry.industries.add(jobIndustry)
+    }
     if (job.jobType) entry.jobTypes.add(job.jobType)
     if (job.source) entry.sources.add(job.source)
     entry.website ??= job.companyUrl ?? null
@@ -327,7 +336,7 @@ export const buildCompanies = (
       locations: employer.cities ?? [],
       countries: ['Saudi Arabia'],
       jobTitles: [],
-      industries: employer.industry ? [employer.industry] : [],
+      industries: employer.industry ? [normalizeIndustry(employer.industry)] : [],
       jobTypes: [],
       remoteCount: 0,
       onsiteCount: 0,
@@ -348,6 +357,19 @@ export const buildCompanies = (
   return companies.sort((a, b) => b.jobCount - a.jobCount)
 }
 
+export const topJobTitles = (jobs: Job[], limit = 5): string[] => {
+  const counts = new Map<string, number>()
+  for (const job of jobs) {
+    if (job.title) {
+      counts.set(job.title, (counts.get(job.title) ?? 0) + 1)
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([title]) => title)
+}
+
 export const filterCompanies = (companies: CompanyInfo[], filters: CompanyFilters): CompanyInfo[] => {
   return companies.filter(company => {
     if (filters.search) {
@@ -365,9 +387,13 @@ export const filterCompanies = (companies: CompanyInfo[], filters: CompanyFilter
       if (!company.industries.includes(filters.industry)) return false
     }
 
-    if (filters.location !== 'All locations') {
-      if (!company.locations.some(l => l.includes(filters.location)) && 
-          !company.countries.some(c => c.includes(filters.location))) return false
+    if (filters.country !== 'All countries') {
+      if (!company.countries.includes(filters.country)) return false
+    }
+
+    if (filters.city !== 'All cities') {
+      const cityQuery = filters.city.toLowerCase()
+      if (!company.locations.some(l => l.toLowerCase().includes(cityQuery))) return false
     }
 
     if (filters.jobTitle !== 'All titles') {
@@ -384,7 +410,8 @@ export const filterCompanies = (companies: CompanyInfo[], filters: CompanyFilter
 
 export const deriveFilterOptions = (companies: CompanyInfo[]) => ({
   industries: ['All industries', ...new Set(companies.flatMap(c => c.industries))].sort(),
-  locations: ['All locations', ...new Set(companies.flatMap(c => [...c.countries, ...c.locations]))].sort(),
+  countries: ['All countries', ...new Set(companies.flatMap(c => c.countries))].sort(),
+  cities: ['All cities', ...new Set(companies.flatMap(c => c.locations))].sort(),
   jobTitles: ['All titles', ...new Set(companies.flatMap(c => c.jobTitles))].sort(),
   jobTypes: ['All types', ...new Set(companies.flatMap(c => c.jobTypes))].sort(),
 })
