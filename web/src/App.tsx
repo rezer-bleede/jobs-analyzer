@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
 import './App.css'
 import { ThemeToggle } from './components/ThemeToggle'
+import { AiStatusLight } from './components/AiStatusLight'
 import { HomePage } from './pages/HomePage'
 import { fetchJobs, type FetchJobsResult } from './services/jobsService'
 import { fetchEmployers } from './services/employersService'
@@ -181,6 +182,7 @@ function AppContent() {
             <NavLink to="/custom-analytics" className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`}>
               Custom analytics
             </NavLink>
+            <AiStatusLight />
             <ThemeToggle />
           </nav>
         </div>

@@ -77,6 +77,8 @@ VITE_JOBS_DATA_URL=https://your-data-source.com/jobs.json
 
 If not provided, the app uses the local `jobs.json` file.
 
+The header shows a small dot reflecting AI service health (`/api/ai-status`). It turns green when an OpenAI-compatible endpoint answers; red otherwise. Configure it with Cloudflare Pages secrets (never commit keys): `OPENAI_API_KEY` (required), `OPENAI_BASE_URL` (default `https://api.openai.com/v1`), `OPENAI_MODEL` (default `gpt-4o-mini`).
+
 ## 📦 Building for Production
 
 ```bash
