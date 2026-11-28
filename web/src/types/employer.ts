@@ -4,6 +4,9 @@ export interface EmployerRecord {
   company_url?: string | null
   industry?: string | null
   career_email?: string | null
+  career_email_source?: string | null
+  career_email_verified_at?: string | null
+  careers_url?: string | null
   jobs_seen?: number | null
   data_ai_jobs_90d?: number | null
   cities?: string[] | null

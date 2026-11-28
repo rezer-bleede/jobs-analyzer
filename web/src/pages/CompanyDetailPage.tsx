@@ -177,6 +177,7 @@ export const CompanyDetailPage = ({ jobs, employers, companyAliases = [], compan
     ['GLEIF parent', [employer?.parent_legal_name, employer?.parent_lei].filter(Boolean).join(' · ')],
     ['Wikidata ID', employer?.wikidata_id],
     ['Careers.sa openings', employer?.careers_sa_url ? `${employer.careers_sa_open_jobs ?? 0} (${employer.careers_sa_url})` : undefined],
+    ['Careers page', employer?.careers_url],
     ['Hugging Face activity', employer?.is_ai_active ? `${employer.hf_model_count ?? 0} models · ${employer.hf_dataset_count ?? 0} datasets · ${(employer.hf_downloads ?? 0).toLocaleString()} downloads` : undefined],
     ['Careers contact email', employer?.career_email],
   ].filter(([, value]) => value != null && value !== '') as [string, string | number][]
@@ -235,14 +236,16 @@ export const CompanyDetailPage = ({ jobs, employers, companyAliases = [], compan
                     ? externalUrl(String(value))
                   : label === 'Careers.sa openings'
                     ? externalUrl(String(value).match(/\((.*?)\)$/)?.[1] ?? '')
-                    : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value))
-                      ? `mailto:${String(value)}`
-                      : undefined
+                    : label === 'Careers page'
+                      ? externalUrl(String(value))
+                      : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value))
+                        ? `mailto:${String(value)}`
+                        : undefined
                 return (
                   <div key={label}>
                     <dt className="text-slate-500">{label}</dt>
                     <dd className="font-medium break-words">
-                      {href ? <a href={href} target="_blank" rel="noreferrer" className="text-violet-600 dark:text-violet-400 underline">{value}</a> : value}
+                      {href ? <a href={href} target="_blank" rel="noreferrer" className="text-violet-600 dark:text-violet-400 underline" title={label === 'Careers contact email' && employer?.career_email_source ? `Source: ${employer.career_email_source}` : undefined}>{value}</a> : value}
                     </dd>
                   </div>
                 )
