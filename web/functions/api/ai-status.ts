@@ -33,6 +33,7 @@ const json = (body: unknown, status = 200) =>
 
 // ponytail: probes one OpenAI-compatible endpoint; add per-service probes if more providers are configured.
 export const onRequestGet = async ({ env }: PagesContext): Promise<Response> => {
+
   const apiKey = env.AI_API_KEY || env.LLM_API_KEY || env.OPENAI_API_KEY
   if (!apiKey) return json({ ok: false, reason: 'not configured' })
 
