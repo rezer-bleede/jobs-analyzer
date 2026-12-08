@@ -41,10 +41,9 @@ export const onRequestGet = async ({ env }: PagesContext): Promise<Response> => 
   const model = env.AI_MODEL || env.LLM_MODEL || env.OPENAI_MODEL || DEFAULT_MODEL
 
   try {
-    const response = await fetch(`${base}/chat/completions`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model, messages: [{ role: 'user', content: 'ping' }], max_tokens: 1 }),
+    // Zero-token check: listing models validates key + endpoint without generating anything.
+    const response = await fetch(`${base}/models`, {
+      headers: { authorization: `Bearer ${apiKey}` },
       signal: AbortSignal.timeout(5000),
     })
     return json({ ok: response.ok, model })

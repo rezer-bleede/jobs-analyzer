@@ -82,7 +82,7 @@ Wrangler uses its local OAuth credentials; no API token needs to be placed in th
    ```
    VITE_JOBS_DATA_URL=https://your-r2-bucket.com/jobs.json
    ```
-   For the AI status light, set these as Pages secrets (not build vars): `OPENAI_API_KEY`, optional `OPENAI_BASE_URL` and `OPENAI_MODEL`. Without a key the light stays red.
+   For the AI status light, set these as Pages secrets (not build vars): `LLM_API_KEY` (or `AI_API_KEY`; legacy `OPENAI_API_KEY`), optional `LLM_API_BASE_URL` and `LLM_MODEL`. The light probes `GET /models`, so it costs no tokens. Without a key the light stays red.
 
 4. **Deploy:**
    - Trigger deployment

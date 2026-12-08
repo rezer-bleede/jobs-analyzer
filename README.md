@@ -77,7 +77,7 @@ VITE_JOBS_DATA_URL=https://your-data-source.com/jobs.json
 
 If not provided, the app uses the local `jobs.json` file.
 
-The header shows a small dot reflecting AI service health (`/api/ai-status`). It turns green when an OpenAI-compatible endpoint answers; red otherwise. Configure it with Cloudflare Pages secrets (never commit keys): `OPENAI_API_KEY` (required), `OPENAI_BASE_URL` (default `https://api.openai.com/v1`), `OPENAI_MODEL` (default `gpt-4o-mini`).
+The header shows a small dot reflecting AI service health (`/api/ai-status`). The check calls `GET /models` on the OpenAI-compatible endpoint, so it spends zero tokens; it turns green when the endpoint answers, red otherwise. Configure it with Cloudflare Pages secrets (never commit keys): `LLM_API_KEY` (or `AI_API_KEY`; legacy `OPENAI_API_KEY`), optional `LLM_API_BASE_URL` (default `https://api.deeprelay.ai/v1`) and `LLM_MODEL` (default `deeprelay/deepseek-v4.1-flash`).
 
 ## 📦 Building for Production
 
